@@ -1,4 +1,43 @@
 package me.ansh.bigtactoebackend.controller;
 
+import me.ansh.bigtactoebackend.model.GameSession;
+import me.ansh.bigtactoebackend.repository.GameSessionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/games")
 public class GameSessionController {
+    @Autowired
+    private GameSessionRepository gameSessionRepository;
+
+    @PostMapping("/create")
+    public ResponseEntity<GameSession> createGameSession(@RequestBody GameSession gameSession) {
+        gameSession.setStatus("WAITING");
+        GameSession createdSession = gameSessionRepository.save(gameSession);
+        return ResponseEntity.ok(createdSession);
+    }
+
+    @PostMapping("/join/{sessionID}")
+    public ResponseEntity<GameSession> joinGameSession(@PathVariable String sessionID, @RequestBody String playerName) {
+        Optional<GameSession> optionalSession = gameSessionRepository.findById(sessionID);
+
+        if(optionalSession.isPresent()) {
+            GameSession gameSession = optionalSession.get();
+            if(gameSession.getPlayer2() == null){
+                gameSession.setPlayer2(playerName);
+                gameSession.setStatus("WAITING");
+                gameSessionRepository.save(gameSession);
+                return ResponseEntity.ok(gameSession);
+            } else {
+                return ResponseEntity.badRequest().body(null);
+            }
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
 }
