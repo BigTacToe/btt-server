@@ -25,7 +25,6 @@ public class GameSessionController {
     @PostMapping("/join/{sessionID}")
     public ResponseEntity<GameSession> joinGameSession(@PathVariable String sessionID) {
         Optional<GameSession> optionalSession = gameSessionRepository.findById(sessionID);
-
         if(optionalSession.isPresent()) {
             GameSession gameSession = optionalSession.get();
             if("OPEN".equals(gameSession.getStatus())) {
