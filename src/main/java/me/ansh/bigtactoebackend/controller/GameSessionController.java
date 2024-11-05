@@ -2,6 +2,7 @@ package me.ansh.bigtactoebackend.controller;
 
 import me.ansh.bigtactoebackend.model.GameSession;
 import me.ansh.bigtactoebackend.repository.GameSessionRepository;
+import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,20 +17,19 @@ public class GameSessionController {
 
     @PostMapping("/create")
     public ResponseEntity<GameSession> createGameSession(@RequestBody GameSession gameSession) {
-        gameSession.setStatus("WAITING");
+        gameSession.setStatus("OPEN");
         GameSession createdSession = gameSessionRepository.save(gameSession);
         return ResponseEntity.ok(createdSession);
     }
 
     @PostMapping("/join/{sessionID}")
-    public ResponseEntity<GameSession> joinGameSession(@PathVariable String sessionID, @RequestBody String playerName) {
+    public ResponseEntity<GameSession> joinGameSession(@PathVariable String sessionID) {
         Optional<GameSession> optionalSession = gameSessionRepository.findById(sessionID);
 
         if(optionalSession.isPresent()) {
             GameSession gameSession = optionalSession.get();
-            if(gameSession.getPlayer2() == null){
-                gameSession.setPlayer2(playerName);
-                gameSession.setStatus("WAITING");
+            if("OPEN".equals(gameSession.getStatus())) {
+                gameSession.setStatus("PLAYING");
                 gameSessionRepository.save(gameSession);
                 return ResponseEntity.ok(gameSession);
             } else {
@@ -40,4 +40,15 @@ public class GameSessionController {
         }
     }
 
+    @GetMapping("/status/{sessionID}")
+    public ResponseEntity<String> getGameSessionStatus(@PathVariable String sessionID) {
+        Optional<GameSession> optionalSession = gameSessionRepository.findById(sessionID);
+
+        if(optionalSession.isPresent()) {
+            GameSession gameSession = optionalSession.get();
+            return ResponseEntity.ok(gameSession.getStatus());
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }
