@@ -12,4 +12,5 @@ public class WebSocketConfig implements WebSocketConfigurer {
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(new GameWebSocketHandler(), "/ws/game").setAllowedOrigins("https://anshezhava.github.io");
     }
+
 }
