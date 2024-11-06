@@ -10,6 +10,6 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 public class WebSocketConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(new GameWebSocketHandler(), "/ws/game").setAllowedOrigins("https://anshezhava.github.io/Big-Tac-Toe/");
+        registry.addHandler(new GameWebSocketHandler(), "/ws/game").setAllowedOrigins("https://anshezhava.github.io");
     }
 }
