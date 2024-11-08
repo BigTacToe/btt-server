@@ -1,5 +1,7 @@
 package me.ansh.bigtactoebackend.websockets;
 
+import me.ansh.bigtactoebackend.model.GameSession;
+import me.ansh.bigtactoebackend.repository.GameSessionRepository;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
@@ -7,26 +9,30 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.io.IOException;
 import java.net.URI;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+
 
 public class GameWebSocketHandler extends TextWebSocketHandler {
     private final Map<String, Set<WebSocketSession>> sessionGroups = new HashMap<>();
+    private final GameSessionRepository gameSessionRepository;
+
+    public GameWebSocketHandler(GameSessionRepository gameSessionRepository) {
+        this.gameSessionRepository = gameSessionRepository;
+    }
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
         String sessionId = getSessionIdFromUri(session.getUri());
 
-        if (sessionId == null || sessionId.isEmpty()) {
-            sessionId = "default";
+        Optional<GameSession> gameSessionOpt = gameSessionRepository.findById(sessionId);
+        if (gameSessionOpt.isEmpty() || gameSessionOpt.get().isExpired()) {
+            session.close(CloseStatus.NOT_ACCEPTABLE.withReason("Session expired"));
+            System.out.println("Attempted connection to expired or non-existent session ID: " + sessionId);
+        } else {
+            sessionGroups.putIfAbsent(sessionId, new HashSet<>());
+            sessionGroups.get(sessionId).add(session);
+            System.out.println("Player connected to session ID: " + sessionId);
         }
-
-        sessionGroups.putIfAbsent(sessionId, new HashSet<>());
-        sessionGroups.get(sessionId).add(session);
-        System.out.println("Player connected to session ID: " + sessionId);
     }
 
     @Override
