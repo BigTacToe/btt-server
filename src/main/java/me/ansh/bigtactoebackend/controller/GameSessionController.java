@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 
 @RestController
@@ -18,6 +20,9 @@ public class GameSessionController {
     @PostMapping("/create")
     public ResponseEntity<GameSession> createGameSession(@RequestBody GameSession gameSession) {
         gameSession.setStatus("OPEN");
+        gameSession.setBoardState("");
+        gameSession.setCreatedAt(Instant.now());
+        gameSession.setExpiresAt(Instant.now().plus(Duration.ofMinutes(2)));
         GameSession createdSession = gameSessionRepository.save(gameSession);
         return ResponseEntity.ok(createdSession);
     }
