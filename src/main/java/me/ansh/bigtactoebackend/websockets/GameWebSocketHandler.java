@@ -54,10 +54,17 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
         Set<WebSocketSession> sessions = sessionGroups.get(sessionId);
         if (sessions != null) {
             sessions.remove(session);
+            for (WebSocketSession s : sessions) {
+                if (s.isOpen()) {
+                    s.sendMessage(new TextMessage("{\"event\": \"opponent-left\", \"message\": \"Your opponent has disconnected. You win!\"}"));
+                }
+            }
             if (sessions.isEmpty()) {
                 sessionGroups.remove(sessionId);
+                System.out.println("All players disconnected. Removing session ID: " + sessionId);
             }
         }
+
         System.out.println("Player disconnected from session ID: " + sessionId);
     }
 
