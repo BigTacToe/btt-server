@@ -2,6 +2,7 @@ package me.ansh.bigtactoebackend.controller;
 
 import me.ansh.bigtactoebackend.model.GameSession;
 import me.ansh.bigtactoebackend.repository.GameSessionRepository;
+import me.ansh.bigtactoebackend.webhooks.DiscordWebhookService;
 import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,9 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/games")
 public class GameSessionController {
+
+    @Autowired
+    private DiscordWebhookService discordWebhookService;
     @Autowired
     private GameSessionRepository gameSessionRepository;
 
@@ -24,6 +28,7 @@ public class GameSessionController {
         gameSession.setCreatedAt(Instant.now());
         gameSession.setExpiresAt(Instant.now().plus(Duration.ofMinutes(2)));
         GameSession createdSession = gameSessionRepository.save(gameSession);
+        discordWebhookService.sendGameCreatedNotification(createdSession.getId());
         return ResponseEntity.ok(createdSession);
     }
 
