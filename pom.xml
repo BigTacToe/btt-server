@@ -6,11 +6,11 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>3.3.4</version>
-        <relativePath/> <!-- lookup parent from repository -->
+        <relativePath/>
     </parent>
     <groupId>me.ansh</groupId>
-    <artifactId>BigTacToe-BackEnd</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <artifactId>btt-server</artifactId>
+    <version>1.0.0</version>
     <name>BigTacToe-BackEnd</name>
     <description>BigTacToe-BackEnd</description>
     <url/>
